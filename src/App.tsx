@@ -6,6 +6,7 @@ import Callback from "./components/Callback";
 import JWTContainer from "./components/JWTContainer";
 import Login from "./components/Login";
 import Navbar from "./components/Navbar";
+import UserRoles from "./components/UserRoles";
 
 function App() {
   const config: ZitadelConfig = {
@@ -65,6 +66,7 @@ function App() {
             idToken={idToken}
             refreshToken={refreshToken}
           />
+          <UserRoles userManager={zitadel.userManager} accessToken={accessToken} />
           <Routes>
             <Route
               path="/callback"
