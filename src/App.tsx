@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import { createZitadelAuth, ZitadelConfig } from "@zitadel/react";
+import { createZitadelAuth, type ZitadelConfig } from "@zitadel/react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Navbar from "./components/Navbar";
-
-import Login from "./components/Login";
 import Callback from "./components/Callback";
 import JWTContainer from "./components/JWTContainer";
+import Login from "./components/Login";
+import Navbar from "./components/Navbar";
 
 function App() {
-
   const config: ZitadelConfig = {
-    authority: "https://CUSTOM_DOMAIN",
-    client_id: "YOUR_CLIENT_ID",
-    redirect_uri: "http://localhost:3000/callback",
-    post_logout_redirect_uri: "http://localhost:3000",
-    response_type: 'code',
-    scope: 'openid profile email'
+    authority: import.meta.env.VITE_ZITADEL_AUTHORITY || "",
+    client_id: import.meta.env.VITE_ZITADEL_CLIENT_ID || "",
+    redirect_uri: import.meta.env.VITE_ZITADEL_REDIRECT_URI || "http://localhost:3000/callback",
+    post_logout_redirect_uri: import.meta.env.VITE_ZITADEL_POST_LOGOUT_REDIRECT_URI || "http://localhost:3000",
+    response_type: "code",
+    scope: "openid profile email offline_access",
+    disablePKCE: false, // PKCE aktif (User Agent tipi için zorunlu)
+    project_resource_id: import.meta.env.VITE_ZITADEL_PROJECT_RESOURCE_ID,
   };
 
   const zitadel = createZitadelAuth(config);
@@ -55,12 +55,25 @@ function App() {
       <header className="App-header">
         <BrowserRouter>
           <Navbar />
-          <Login authenticated={authenticated} handleLogin={login} handleLogout={logout} />
-          <JWTContainer accessToken={accessToken} idToken={idToken} refreshToken={refreshToken} />
+          <Login
+            authenticated={authenticated}
+            handleLogin={login}
+            handleLogout={logout}
+          />
+          <JWTContainer
+            accessToken={accessToken}
+            idToken={idToken}
+            refreshToken={refreshToken}
+          />
           <Routes>
             <Route
               path="/callback"
-              element={<Callback setAuth={setAuthenticated} userManager={zitadel.userManager} />}
+              element={
+                <Callback
+                  setAuth={setAuthenticated}
+                  userManager={zitadel.userManager}
+                />
+              }
             />
           </Routes>
         </BrowserRouter>
